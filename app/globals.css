@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --ternaryactivebg: #4a5565;
+  --secondryactivebg: #364153;
+  --primaryactivebg: #1e2939;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #030712;
+    --foreground: #ededed;
+    --boxBg: #111827;
+    --primaryactivebg: #1f2937;
+    --secondryactivebg: #374151;
+    --ternaryactivebg: #4b5563;
+    --buttonbg: #2563eb;
+    --buttoninactive: #1e3a8a;
+
+    --icon-one-bg: #152345;
+    --icons-one: #3b82f6;
+    --icon-two-bg: #2e2420;
+    --icons-two: #eab308;
+    --icon-three-bg: #122a29;
+    --icons-three: #21b85a;
+    --icon-four-bg: #271944;
+    --icons-four: #a855f7;
+  }
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.hidel_slide_roler::-webkit-scrollbar {
+  display: none;
+}
+
+.date_icon_off::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.time_icon_off::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
