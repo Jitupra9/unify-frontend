@@ -1,5 +1,7 @@
 "use client";
+
 import React, { useState, useRef, ChangeEvent, FormEvent } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Flag,
@@ -13,474 +15,746 @@ import {
   X,
   Shield,
   FileText,
-  Link,
+  Link as LinkIcon,
   Star,
   Zap,
   ChevronDown,
+  ChevronUp,
+  ArrowLeft,
+  Send,
+  Image,
+  Paperclip,
+  Wifi,
+  WifiOff,
+  Camera,
+  Video,
+  Code,
+  Bug,
+  Server,
+  Smartphone,
+  Laptop,
+  Tablet,
+  Monitor,
+  Globe,
+  Copyright,
+  FileCode,
+  FileImage,
+  FileVideo,
+  FileAudio,
+  Download,
+  Upload,
+  Trash2,
+  Copy,
+  CheckCircle,
+  AlertCircle,
+  Info,
+  ThumbsUp,
+  ThumbsDown,
+  Calendar,
+  Clock3,
+  Hourglass,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
+// Types
 interface ReportItem {
   id: number;
-  type: string;
+  type: "Technical" | "Copyright" | "Content";
   status: "Resolved" | "In Progress" | "Pending";
   date: string;
   message: string;
   response: string;
   priority: "Low" | "Medium" | "High" | "Urgent";
-  attachments: string[];
+  attachments: { name: string; size: string }[];
 }
 
-function Report() {
-  const [reportType, setReportType] = useState<string>("content");
+// Main Component
+export default function ReportPage() {
+  const [reportType, setReportType] = useState<
+    "technical" | "copyright" | "content"
+  >("technical");
   const [message, setMessage] = useState<string>("");
   const [department, setDepartment] = useState<string>("support");
+  const [priority, setPriority] = useState<
+    "low" | "medium" | "high" | "urgent"
+  >("medium");
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const [expandedReport, setExpandedReport] = useState<number | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [reports, setReports] = useState<ReportItem[]>([
     {
       id: 1,
       type: "Content",
       status: "Resolved",
-      date: "2023-06-15",
+      date: "2024-02-15",
       message: "Inappropriate image in community post",
-      response: "Thank you, we have removed the content.",
+      response:
+        "Thank you for your report. The content has been reviewed and removed as it violates our community guidelines.",
       priority: "High",
-      attachments: ["image.jpg"],
+      attachments: [{ name: "screenshot-1.jpg", size: "2.4 MB" }],
     },
     {
       id: 2,
       type: "Technical",
       status: "In Progress",
-      date: "2023-06-20",
-      message: "Video playback not working on Android",
-      response: "Our team is investigating this issue.",
+      date: "2024-02-18",
+      message: "Video playback not working on Android device",
+      response:
+        "Our technical team is investigating this issue. We'll update you soon.",
       priority: "Urgent",
       attachments: [],
     },
     {
       id: 3,
-      type: "Behavior",
+      type: "Copyright",
       status: "Pending",
-      date: "2023-06-22",
-      message: "User harassment in comments",
+      date: "2024-02-20",
+      message: "My original photo is being used without permission",
       response: "",
-      priority: "Medium",
-      attachments: ["screenshot.png"],
+      priority: "High",
+      attachments: [{ name: "original-photo.jpg", size: "5.1 MB" }],
     },
   ]);
 
-  const [attachment, setAttachment] = useState<File | null>(null);
-  const [priority, setPriority] = useState<string>("medium");
-  const [expandedReport, setExpandedReport] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmitReport = (e: FormEvent<HTMLFormElement>) => {
+  // Report type configurations
+  const reportTypes = {
+    technical: {
+      title: "Technical Issue",
+      icon: <WifiOff className="w-6 h-6" />,
+      color: "blue",
+      gradient: "from-blue-500 to-cyan-500",
+      bg: "bg-blue-50 dark:bg-blue-900/20",
+      border: "border-blue-200 dark:border-blue-800",
+      text: "text-blue-700 dark:text-blue-300",
+      description: "Report bugs, crashes, or technical problems",
+      placeholder: "Describe the technical issue you're experiencing...",
+      fields: [
+        {
+          label: "Device",
+          options: ["iPhone", "Android", "iPad", "Tablet", "Laptop", "Desktop"],
+        },
+        {
+          label: "Browser/App Version",
+          options: ["App v2.1.0", "App v2.0.5", "Chrome", "Safari", "Firefox"],
+        },
+      ],
+    },
+    copyright: {
+      title: "Copyright Concern",
+      icon: <Copyright className="w-6 h-6" />,
+      color: "purple",
+      gradient: "from-purple-500 to-pink-500",
+      bg: "bg-purple-50 dark:bg-purple-900/20",
+      border: "border-purple-200 dark:border-purple-800",
+      text: "text-purple-700 dark:text-purple-300",
+      description: "Report unauthorized use of your content",
+      placeholder: "Describe the copyrighted work and how it's being used...",
+      fields: [
+        {
+          label: "Type of Content",
+          options: ["Photo", "Video", "Music", "Article", "Artwork", "Code"],
+        },
+        {
+          label: "Your Relationship",
+          options: ["I am the owner", "I represent the owner", "Other"],
+        },
+      ],
+    },
+    content: {
+      title: "Content Report",
+      icon: <Flag className="w-6 h-6" />,
+      color: "red",
+      gradient: "from-red-500 to-orange-500",
+      bg: "bg-red-50 dark:bg-red-900/20",
+      border: "border-red-200 dark:border-red-800",
+      text: "text-red-700 dark:text-red-300",
+      description: "Report inappropriate or harmful content",
+      placeholder: "Describe the content and why it violates guidelines...",
+      fields: [
+        {
+          label: "Content Type",
+          options: ["Post", "Comment", "Image", "Video", "Message", "Profile"],
+        },
+        {
+          label: "Violation",
+          options: [
+            "Harassment",
+            "Hate speech",
+            "Violence",
+            "Nudity",
+            "Spam",
+            "Other",
+          ],
+        },
+      ],
+    },
+  };
+
+  const currentType = reportTypes[reportType];
+
+  const handleSubmitReport = (e: FormEvent) => {
     e.preventDefault();
     const newReport: ReportItem = {
       id: reports.length + 1,
-      type: reportType.charAt(0).toUpperCase() + reportType.slice(1),
+      type: (reportType.charAt(0).toUpperCase() + reportType.slice(1)) as any,
       status: "Pending",
       date: new Date().toISOString().split("T")[0],
       message: message,
       response: "",
-      priority: (priority.charAt(0).toUpperCase() + priority.slice(1)) as
-        | "Low"
-        | "Medium"
-        | "High"
-        | "Urgent",
-      attachments: attachment ? [attachment.name] : [],
+      priority: (priority.charAt(0).toUpperCase() + priority.slice(1)) as any,
+      attachments: attachments.map((file) => ({
+        name: file.name,
+        size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
+      })),
     };
-    setReports([...reports, newReport]);
+    setReports([newReport, ...reports]);
     setMessage("");
-    setAttachment(null);
-    alert("Your report has been submitted successfully.");
-  };
-
-  const handleSendMessage = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    alert(`Your message to ${department} department has been sent.`);
-    setMessage("");
+    setAttachments([]);
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 5000);
   };
 
   const handleAttachmentChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setAttachment(e.target.files[0]);
+    if (e.target.files) {
+      setAttachments([...attachments, ...Array.from(e.target.files)]);
     }
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments(attachments.filter((_, i) => i !== index));
   };
 
   const toggleExpandReport = (id: number) => {
     setExpandedReport(expandedReport === id ? null : id);
   };
 
-  const handleRemoveAttachment = () => {
-    setAttachment(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "Resolved":
+        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
+      case "In Progress":
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
+      default:
+        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "Urgent":
+        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
+      case "High":
+        return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400";
+      case "Medium":
+        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
+      default:
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
     }
   };
 
   return (
-    <div className="min-h-screen text-black dark:text-gray-300 mb-20">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold flex items-center gap-3">
-            <Flag className="w-8 h-8 text-red-500" /> Report Center
-          </h1>
-          <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 px-3 py-1 rounded-lg sm:rounded-full">
-            <Shield className="w-10 sm:w-5 sm:h-5" />
-            <span className="font-medium text-center sm:text-left">
-              Protected by SafeReport™
-            </span>
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900">
+      {showSuccess && (
+        <div className="fixed top-4 right-4 z-50 animate-slide-in">
+          <div className="bg-green-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+            <CheckCircle className="w-5 h-5" />
+            <div>
+              <p className="font-medium">Report Submitted!</p>
+              <p className="text-sm opacity-90">
+                We'll review it within 24 hours
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-5 pb-8">
+        <div className="flex items-center gap-4 mb-8">
+          <Link
+            href="/"
+            className="p-2 bg-white dark:bg-gray-900 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all shadow-sm"
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+          </Link>
+          <div>
+            <h1 className="text-3xl font-bold bg-linear-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+              Report Center
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              Help us improve by reporting issues
+            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Form Column */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Submit New Report */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-red-500" /> Submit New
-                Report
-              </h2>
-              <form onSubmit={handleSubmitReport}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Report Type
-                    </label>
-                    <select
-                      value={reportType}
-                      onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        setReportType(e.target.value)
-                      }
-                      className="w-full p-2 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            {/* Report Type Selector */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+              <div className="p-6">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                  What would you like to report?
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Technical Issue */}
+                  <button
+                    onClick={() => setReportType("technical")}
+                    className={`relative p-5 rounded-xl border-2 transition-all hover:scale-[1.02] ${
+                      reportType === "technical"
+                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-lg"
+                        : "border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 bg-white dark:bg-gray-900"
+                    }`}
+                  >
+                    <div
+                      className={`w-12 h-12 rounded-xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white mb-3`}
                     >
-                      <option value="content">Inappropriate Content</option>
-                      <option value="behavior">User Behavior</option>
-                      <option value="technical">Technical Issue</option>
-                      <option value="copyright">Copyright Concern</option>
-                      <option value="safety">Safety Concern</option>
-                      <option value="other">Other</option>
-                    </select>
+                      <WifiOff className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                      Technical Issue
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Bugs, crashes, loading problems
+                    </p>
+                  </button>
+
+                  {/* Copyright Concern */}
+                  <button
+                    onClick={() => setReportType("copyright")}
+                    className={`relative p-5 rounded-xl border-2 transition-all hover:scale-[1.02] ${
+                      reportType === "copyright"
+                        ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20 shadow-lg"
+                        : "border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 bg-white dark:bg-gray-900"
+                    }`}
+                  >
+                    <div
+                      className={`w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white mb-3`}
+                    >
+                      <Copyright className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                      Copyright Concern
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Unauthorized use of your content
+                    </p>
+                  </button>
+
+                  {/* Content Report */}
+                  <button
+                    onClick={() => setReportType("content")}
+                    className={`relative p-5 rounded-xl border-2 transition-all hover:scale-[1.02] ${
+                      reportType === "content"
+                        ? "border-red-500 bg-red-50 dark:bg-red-900/20 shadow-lg"
+                        : "border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 bg-white dark:bg-gray-900"
+                    }`}
+                  >
+                    <div
+                      className={`w-12 h-12 rounded-xl bg-linear-to-br from-red-500 to-orange-500 flex items-center justify-center text-white mb-3`}
+                    >
+                      <Flag className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                      Content Report
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Inappropriate or harmful content
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              {/* Report Form */}
+              <div className={`border-t ${currentType.border} p-6`}>
+                <div className="flex items-center gap-3 mb-6">
+                  <div
+                    className={`p-3 rounded-xl bg-linear-to-br ${currentType.gradient} text-white`}
+                  >
+                    {currentType.icon}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Priority
-                    </label>
-                    <select
-                      value={priority}
-                      onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        setPriority(e.target.value)
-                      }
-                      className="w-full p-2 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="urgent">Urgent</option>
-                    </select>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                      {currentType.title}
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {currentType.description}
+                    </p>
                   </div>
                 </div>
-                <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
-                    Details
-                  </label>
-                  <textarea
-                    value={message}
-                    onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                      setMessage(e.target.value)
-                    }
-                    className="w-full p-2 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    rows={5}
-                    placeholder="Please provide as much detail as possible..."
-                    required
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
-                    Attachments (Optional)
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <label className="cursor-pointer px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+
+                <form onSubmit={handleSubmitReport} className="space-y-5">
+                  {/* Additional Fields based on report type */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {currentType.fields.map((field, index) => (
+                      <div key={index}>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          {field.label}
+                        </label>
+                        <select className="w-full p-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                          {field.options.map((opt, i) => (
+                            <option key={i}>{opt}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Priority Selection */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Priority Level
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { value: "low", label: "Low", color: "blue" },
+                        { value: "medium", label: "Medium", color: "yellow" },
+                        { value: "high", label: "High", color: "orange" },
+                        { value: "urgent", label: "Urgent", color: "red" },
+                      ].map((p) => (
+                        <button
+                          key={p.value}
+                          type="button"
+                          onClick={() => setPriority(p.value as any)}
+                          className={`p-2.5 rounded-lg border-2 transition-all ${
+                            priority === p.value
+                              ? `border-${p.color}-500 bg-${p.color}-50 dark:bg-${p.color}-900/20`
+                              : "border-gray-200 dark:border-gray-800 hover:border-gray-300"
+                          }`}
+                        >
+                          <span
+                            className={`text-${p.color}-600 dark:text-${p.color}-400 text-sm font-medium`}
+                          >
+                            {p.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* URL/Link Field (for copyright and content) */}
+                  {(reportType === "copyright" || reportType === "content") && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Link to the content (if applicable)
+                      </label>
+                      <div className="relative">
+                        <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <input
+                          type="url"
+                          placeholder="https://..."
+                          className="w-full pl-10 pr-3 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Description */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Description <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      rows={5}
+                      placeholder={currentType.placeholder}
+                      className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    />
+                  </div>
+
+                  {/* Attachments */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Attachments (Screenshots, files, etc.)
+                    </label>
+                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4">
                       <input
                         ref={fileInputRef}
                         type="file"
+                        multiple
                         className="hidden"
                         onChange={handleAttachmentChange}
-                        accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                        accept=".jpg,.jpeg,.png,.gif,.mp4,.pdf,.txt"
                       />
-                      <span className="flex items-center gap-2">
-                        <FileText className="w-4 h-4" /> Add File
-                      </span>
-                    </label>
-                    {attachment && (
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="truncate max-w-xs">
-                          {attachment.name}
-                        </span>
+
+                      {attachments.length > 0 ? (
+                        <div className="space-y-2">
+                          {attachments.map((file, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                            >
+                              <div className="flex items-center gap-2">
+                                <FileText className="w-4 h-4 text-gray-500" />
+                                <span className="text-sm text-gray-700 dark:text-gray-300">
+                                  {file.name}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {(file.size / 1024).toFixed(1)} KB
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeAttachment(index)}
+                                className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
+                              >
+                                <X className="w-4 h-4 text-gray-500" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="text-sm text-blue-600 hover:text-blue-700"
+                          >
+                            Add more files
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={handleRemoveAttachment}
-                          className="text-red-500 hover:text-red-600"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="w-full py-4 flex flex-col items-center gap-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
                         >
-                          <X className="w-4 h-4" />
+                          <Upload className="w-6 h-6" />
+                          <span className="text-sm">Click to upload files</span>
+                          <span className="text-xs">
+                            PNG, JPG, MP4, PDF (max 10MB)
+                          </span>
                         </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    You can attach screenshots, documents, or other evidence
-                    (max 5MB)
-                  </p>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                    <Check className="w-4 h-4" />
-                    <span>All reports are confidential</span>
+
+                  {/* Submit Button */}
+                  <div className="flex items-center justify-between pt-4">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                      <Shield className="w-4 h-4" />
+                      All reports are confidential
+                    </p>
+                    <button
+                      type="submit"
+                      className={`px-6 py-2.5 bg-linear-to-r ${currentType.gradient} text-white rounded-lg font-medium hover:opacity-90 transition-all shadow-lg flex items-center gap-2`}
+                    >
+                      <Send className="w-4 h-4" />
+                      Submit Report
+                    </button>
                   </div>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg flex items-center gap-2 transition-colors"
-                  >
-                    <Flag className="w-4 h-4" /> Submit{" "}
-                    <span className="hidden sm:inline-block">Report</span>
-                  </button>
-                </div>
-              </form>
+                </form>
+              </div>
             </div>
 
-            {/* Contact Support */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <Mail className="w-5 h-5 text-blue-500" /> Direct Support
-                Message
+            {/* Direct Support Message */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-6">
+              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Mail className="w-5 h-5 text-blue-500" />
+                Contact Support Directly
               </h2>
-              <form onSubmit={handleSendMessage}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  alert("Message sent to support!");
+                }}
+              >
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
-                    Department
-                  </label>
                   <select
                     value={department}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                      setDepartment(e.target.value)
-                    }
-                    className="w-full p-2 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    onChange={(e) => setDepartment(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="support">General Support</option>
                     <option value="technical">Technical Support</option>
+                    <option value="copyright">Copyright Team</option>
                     <option value="content">Content Moderation</option>
-                    <option value="legal">Legal Department</option>
-                    <option value="trust">Trust & Safety</option>
-                    <option value="feedback">Product Feedback</option>
+                    <option value="general">General Support</option>
                   </select>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
-                    Your Message
-                  </label>
                   <textarea
-                    value={message}
-                    onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                      setMessage(e.target.value)
-                    }
-                    className="w-full p-2 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    rows={5}
-                    placeholder="How can we help you today?"
+                    rows={3}
+                    placeholder="Type your message here..."
+                    className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg flex items-center gap-2 transition-colors"
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                   >
-                    <MessageSquare className="w-4 h-4" /> Send Message
+                    <MessageSquare className="w-4 h-4" />
+                    Send Message
                   </button>
                 </div>
               </form>
             </div>
           </div>
-
-          {/* Right Sidebar */}
           <div className="space-y-6">
-            {/* Report History */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-purple-500" /> Report History
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-6">
+              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-purple-500" />
+                Recent Reports
               </h2>
-              <div className="space-y-3">
-                {reports.length > 0 ? (
-                  reports.map((report) => (
-                    <div
-                      key={report.id}
-                      className={`border rounded-lg p-3 cursor-pointer transition-all ${
-                        expandedReport === report.id
-                          ? "border-blue-300 dark:border-blue-700 bg-blue-50/30 dark:bg-blue-900/20"
-                          : "hover:bg-gray-50 dark:hover:bg-gray-700"
-                      }`}
-                      onClick={() => toggleExpandReport(report.id)}
-                    >
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-xs px-2 py-1 rounded-full ${
-                              report.status === "Resolved"
-                                ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                                : report.status === "In Progress"
-                                  ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-                                  : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                            }`}
-                          >
-                            {report.status}
-                          </span>
-                          <span
-                            className={`text-xs px-2 py-1 rounded-full ${
-                              report.priority === "Urgent"
-                                ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                                : report.priority === "High"
-                                  ? "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                                  : report.priority === "Medium"
-                                    ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                                    : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-                            }`}
-                          >
-                            {report.priority}
-                          </span>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          {report.date}
-                        </div>
+              <div className="space-y-3 max-h-125 overflow-y-auto pr-1">
+                {reports.map((report) => (
+                  <div
+                    key={report.id}
+                    className={`border rounded-xl p-3 cursor-pointer transition-all ${
+                      expandedReport === report.id
+                        ? "border-blue-300 dark:border-blue-700 bg-blue-50/30 dark:bg-blue-900/20"
+                        : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                    }`}
+                    onClick={() => toggleExpandReport(report.id)}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs px-2 py-1 rounded-full ${getStatusColor(report.status)}`}
+                        >
+                          {report.status}
+                        </span>
+                        <span
+                          className={`text-xs px-2 py-1 rounded-full ${getPriorityColor(report.priority)}`}
+                        >
+                          {report.priority}
+                        </span>
                       </div>
-                      <div className="mt-2 font-medium flex items-center justify-between">
-                        <span>{report.type} Report</span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform ${
-                            expandedReport === report.id ? "rotate-180" : ""
-                          }`}
-                        />
-                      </div>
+                      <span className="text-xs text-gray-500">
+                        {report.date}
+                      </span>
+                    </div>
 
-                      {expandedReport === report.id && (
-                        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                          <div className="text-sm mb-2">
-                            <span className="font-medium">Your report:</span>{" "}
-                            {report.message}
-                          </div>
-                          {report.attachments.length > 0 && (
-                            <div className="flex items-center gap-2 text-sm text-blue-500 dark:text-blue-400 mb-2">
-                              <FileText className="w-4 h-4" />
-                              <span>
-                                Contains {report.attachments.length}{" "}
-                                attachment(s)
-                              </span>
-                            </div>
-                          )}
-                          {report.response && (
-                            <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-700 rounded text-sm">
-                              <div className="font-medium flex items-center gap-2 mb-1">
-                                <User className="w-4 h-4" /> Response:
-                              </div>
-                              <p>{report.response}</p>
-                            </div>
-                          )}
-                        </div>
+                    <div className="flex items-center gap-2">
+                      {report.type === "Technical" && (
+                        <WifiOff className="w-4 h-4 text-blue-500" />
                       )}
+                      {report.type === "Copyright" && (
+                        <Copyright className="w-4 h-4 text-purple-500" />
+                      )}
+                      {report.type === "Content" && (
+                        <Flag className="w-4 h-4 text-red-500" />
+                      )}
+                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {report.type} Report #{report.id}
+                      </span>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-                    No reports submitted yet
+
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">
+                      {report.message}
+                    </p>
+
+                    {expandedReport === report.id && (
+                      <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                        {report.response ? (
+                          <div className="text-sm">
+                            <span className="font-medium text-gray-700 dark:text-gray-300">
+                              Response:{" "}
+                            </span>
+                            <p className="text-gray-600 dark:text-gray-400 mt-1">
+                              {report.response}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                            Waiting for response...
+                          </p>
+                        )}
+                        {report.attachments.length > 0 && (
+                          <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
+                            <Paperclip className="w-3 h-3" />
+                            <span>
+                              {report.attachments.length} attachment(s)
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
+                ))}
               </div>
             </div>
-
-            {/* Quick Support Resources */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-green-500" /> Quick Help
-              </h2>
-              <div className="space-y-3">
-                <a
-                  href="/help/urgent"
-                  className="flex items-center gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-                >
-                  <Zap className="w-5 h-5 text-red-500" />
-                  <div>
-                    <div className="font-medium">Urgent Help</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Immediate assistance
-                    </div>
-                  </div>
-                </a>
-                <a
-                  href="/help/faq"
-                  className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
-                >
-                  <FileText className="w-5 h-5 text-blue-500" />
-                  <div>
-                    <div className="font-medium">FAQ Center</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Common questions answered
-                    </div>
-                  </div>
-                </a>
-                <a
-                  href="/help/community"
-                  className="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
-                >
-                  <Users className="w-5 h-5 text-purple-500" />
-                  <div>
-                    <div className="font-medium">Community Help</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Get help from other users
-                    </div>
-                  </div>
-                </a>
-                <a
-                  href="/help/contact"
-                  className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-                >
-                  <Link className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                  <div>
-                    <div className="font-medium">Other Contact Methods</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Email, phone, social media
-                    </div>
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            {/* Premium Support */}
-            <div className="bg-linear-to-r from-blue-500 to-purple-600 rounded-xl shadow-md p-6 text-white">
-              <div className="flex items-center gap-3 mb-3">
-                <Star className="w-6 h-6 text-yellow-300" />
-                <h2 className="text-xl font-semibold">Premium Support</h2>
-              </div>
-              <p className="text-sm mb-4">
-                Upgrade for priority handling of your reports and direct access
-                to our support team.
-              </p>
-              <ul className="text-sm space-y-2 mb-4">
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4" /> 24/7 Priority Support
+            <div className="bg-linear-to-br from-blue-600 to-indigo-600 rounded-2xl p-6 shadow-xl text-white">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <Info className="w-5 h-5" />
+                Quick Tips
+              </h3>
+              <ul className="space-y-2 text-sm">
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-1.5" />
+                  <span>Provide clear details about the issue</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4" /> Faster Response Times
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-1.5" />
+                  <span>Include screenshots when possible</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4" /> Dedicated Support Agent
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-1.5" />
+                  <span>For copyright, prove your ownership</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-1.5" />
+                  <span>Check your report status regularly</span>
                 </li>
               </ul>
-              <button className="w-full py-2 bg-white text-blue-600 rounded-lg font-medium hover:bg-gray-100 transition-colors">
-                Upgrade Now
-              </button>
+            </div>
+
+            {/* Response Times */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-6">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <Hourglass className="w-5 h-5 text-orange-500" />
+                Expected Response Times
+              </h3>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Urgent
+                  </span>
+                  <span className="font-medium text-red-600">&lt; 2 hours</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-600 dark:text-gray-400">High</span>
+                  <span className="font-medium text-orange-600">
+                    &lt; 6 hours
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-600 dark:text-gray-400">
+                    Medium
+                  </span>
+                  <span className="font-medium text-yellow-600">
+                    &lt; 24 hours
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-600 dark:text-gray-400">Low</span>
+                  <span className="font-medium text-blue-600">
+                    &lt; 48 hours
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes slide-in {
+          from {
+            opacity: 0;
+            transform: translateX(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+        .animate-slide-in {
+          animation: slide-in 0.3s ease-out;
+        }
+      `}</style>
     </div>
   );
 }
-
-export default Report;

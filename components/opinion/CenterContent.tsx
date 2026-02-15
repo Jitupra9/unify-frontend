@@ -1,33 +1,18 @@
-import React from "react";
 import {
   Search,
   MessageSquare,
-  TrendingUp,
   Hash,
   ThumbsUp,
   ThumbsDown,
   Share2,
-  Sparkles,
-  Bookmark,
   Plus,
   Filter,
-  ChevronDown,
-  Grid as LayoutGrid,
   Flame,
   Clock,
-  AlertCircle,
   Users,
-  Award,
-  Zap,
   BarChart2,
-  Bell,
-  User,
-  Heart,
   Eye,
   MoreHorizontal,
-  Send,
-  BookOpen,
-  Tag,
 } from "lucide-react";
 function CenterContent({
   setShowForm,
@@ -40,7 +25,7 @@ function CenterContent({
   setSelectedOpinion,
   activeFilter,
   getBadge,
-}) {
+}: any) {
   return (
     <div className=" lg:pb-5">
       <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-4 mb-6">
@@ -50,7 +35,7 @@ function CenterContent({
           </div>
           <button
             onClick={() => setShowForm(true)}
-            className="flex-grow text-left px-4 py-2 bg-gray-50 dark:bg-gray-800 rounded-full hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-400 transition-colors"
+            className="grow text-left px-4 py-2 bg-gray-50 dark:bg-gray-800 rounded-full hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-400 transition-colors"
           >
             What's your opinion?
           </button>
@@ -165,7 +150,7 @@ function CenterContent({
 
       <div className="space-y-4">
         {filteredOpinions.length > 0 ? (
-          filteredOpinions.map((opinion) => (
+          filteredOpinions.map((opinion: any) => (
             <div
               key={opinion.id}
               className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow"
@@ -205,7 +190,7 @@ function CenterContent({
                 </p>
 
                 <div className="flex flex-wrap gap-2 mb-4">
-                  {opinion.tags.map((tag, index) => (
+                  {opinion.tags.map((tag: any, index: any) => (
                     <span
                       key={index}
                       className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
@@ -264,7 +249,7 @@ function CenterContent({
             </p>
             <button
               onClick={() => setShowForm(true)}
-              className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-colors inline-flex items-center gap-2"
+              className="px-6 py-2 bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-colors inline-flex items-center gap-2"
             >
               <Plus size={16} />
               Create Opinion

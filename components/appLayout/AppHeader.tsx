@@ -5,6 +5,7 @@ import Suggestions from "@/components/shared/Suggestions";
 import Notification from "../shared/Notification";
 import { Search, Moon, AlignRight, Sparkles, X, Sun } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface HeaderProps {
   sidebar?: {
@@ -14,8 +15,13 @@ interface HeaderProps {
 }
 
 function Header(props: HeaderProps) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<string>("public");
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (typeof window === "undefined") return "public";
+    const stored = localStorage.getItem("isAnonymous");
+    return stored === "true" ? "anynums" : "public";
+  });
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
   const [expand, setexpand] = useState<boolean>(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -35,7 +41,13 @@ function Header(props: HeaderProps) {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [handleClickOutside]);
-
+  useEffect(() => {
+    const isAnonymous = activeTab === "anynums";
+    if (isAnonymous) {
+      router.push("/anonymous");
+    }
+    document.cookie = `isAnonymous=${isAnonymous}; path=/; SameSite=Lax`;
+  }, [activeTab]);
   const removeSearch = useCallback(() => {
     setSearchQuery("");
     setShowSuggestions(false);

@@ -24,7 +24,6 @@ import {
   House,
 } from "lucide-react";
 
-// Demo data
 const demoUser = {
   Firstname: "John",
   LastName: "Doe",
@@ -39,14 +38,13 @@ const demoPeople = [
   { id: 4, name: "Emma Davis", role: "Photographer" },
 ];
 
-// Placeholder image (you can replace with actual image import)
 const placeholderImage = "/images/people-placeholder.jpg";
 
 interface SidebarProps {
   isLoggedIn?: boolean;
 }
 
-function Sidebar({ isLoggedIn = false }: SidebarProps) {
+function Sidebar({ isLoggedIn = true }: SidebarProps) {
   const pathname = usePathname();
 
   const iconColors = {
@@ -66,38 +64,23 @@ function Sidebar({ isLoggedIn = false }: SidebarProps) {
       name: "Home",
     },
     {
-      icon: <Tv size={18} className={iconColors.accent} />,
-      path: "/video",
-      name: "Videos",
+      icon: <UserPen size={18} className={iconColors.purple} />,
+      path: "/opinion",
+      name: "Opinion",
     },
     {
       icon: <Newspaper size={18} className={iconColors.info} />,
       path: "/articles",
       name: "Articles",
     },
-    {
-      icon: <UserPen size={18} className={iconColors.purple} />,
-      path: "/opinion",
-      name: "Opinion",
-    },
   ];
 
   const yourPages = isLoggedIn
     ? [
         {
-          icon: <FileText size={18} className={iconColors.info} />,
-          path: "/my-content",
-          name: "My Content",
-        },
-        {
           icon: <Bookmark size={18} className={iconColors.warning} />,
           path: "/saved",
           name: "Saved",
-        },
-        {
-          icon: <PlugZap size={18} className={iconColors.success} />,
-          path: "/actions",
-          name: "Actions",
         },
         {
           icon: <History size={18} className={iconColors.primary} />,
@@ -115,14 +98,10 @@ function Sidebar({ isLoggedIn = false }: SidebarProps) {
       (path === "/" && pathname && /^\/\d+$/.test(pathname))
     );
   };
-
-  // Demo logout handler
   const handleLogout = () => {
     console.log("Logout clicked");
-    // In a real app, you would dispatch logout action here
     alert("Logged out successfully!");
   };
-
   return (
     <div className=" h-screen font-medium overflow-hidden text-nowrap bg-white text-gray-700 dark:text-gray-200 dark:bg-gray-900 flex flex-col border-r sm:border-none border-gray-900">
       <div className="text-center py-3.5 lg:py-4">
@@ -307,24 +286,7 @@ function Sidebar({ isLoggedIn = false }: SidebarProps) {
                 <span>Settings</span>
               </Link>
             </div>
-            <div
-              className={`mx-2 my-1 rounded-lg transition-colors ${
-                isActive("/about")
-                  ? "bg-blue-50 text-blue-600 dark:bg-gray-800 dark:text-blue-400 shadow-inner"
-                  : "hover:bg-gray-50 dark:hover:bg-gray-800"
-              }`}
-            >
-              <Link
-                href="/about"
-                className="py-2.5 px-3 flex items-center gap-3 text-sm cursor-pointer"
-              >
-                <Flag
-                  size={18}
-                  className="text-rose-600 dark:text-rose-400 opacity-80"
-                />
-                <span>About</span>
-              </Link>
-            </div>
+
             <div
               className={`mx-2 my-1 rounded-lg transition-colors ${
                 isActive("/support")

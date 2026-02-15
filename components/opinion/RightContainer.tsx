@@ -29,7 +29,7 @@ import {
   BookOpen,
   Tag,
 } from "lucide-react";
-function RightContainer({ trendingTags, suggestedPeople }) {
+function RightContainer({ trendingTags, suggestedPeople }: any) {
   return (
     <div
       className=" pb-10 lg:pb-5 space-y-6"
@@ -41,7 +41,7 @@ function RightContainer({ trendingTags, suggestedPeople }) {
           Trending Topics
         </h3>
         <div className="space-y-4">
-          {trendingTags.map((tag, index) => (
+          {trendingTags.map((tag: any, index: any) => (
             <div key={index} className="flex justify-between items-center">
               <div>
                 <p className="font-medium">#{tag.name}</p>
@@ -63,7 +63,7 @@ function RightContainer({ trendingTags, suggestedPeople }) {
           Suggested Experts
         </h3>
         <div className="space-y-4">
-          {suggestedPeople.map((person) => (
+          {suggestedPeople.map((person: any) => (
             <div key={person.id} className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
