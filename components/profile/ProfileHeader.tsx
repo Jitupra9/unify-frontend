@@ -48,16 +48,13 @@ interface ProfileHeaderProps {
   setisactive: (tab: string) => void;
   handleEdit: () => void;
 }
-
 const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
   const [shareActive, setshareActive] = useState<boolean>(false);
   const [ShowFollowing, setShowFollowing] = useState<boolean>(false);
   const [ShowFollowers, SetShowFollowers] = useState<boolean>(false);
-
-  // Social media demo user data
   const user: User = {
-    Firstname: "Alex",
-    LastName: "Chen",
+    Firstname: "Dharma",
+    LastName: "Pradhan",
     Username: "alex.chen",
     Email: "alex.chen@example.com",
     Bio: "📸 Photography enthusiast | ✈️ Travel blogger | 🌿 Nature lover | Capturing moments around the world",
@@ -67,10 +64,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
     followers: 15234,
     following: 891,
     posts: 342,
-    // avatar: people, // Uncomment when you have an image
   };
-
-  // Social media followers data
   const followers: Follower[] = [
     {
       id: 1,
@@ -103,30 +97,6 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
       role: "Nature Lover",
     },
   ];
-
-  // Social media following data
-  const following: Following[] = [
-    {
-      id: 1,
-      name: "National Geographic",
-      avatar: "https://i.pravatar.cc/150?img=6",
-      role: "Media",
-    },
-    {
-      id: 2,
-      name: "Travel Channel",
-      avatar: "https://i.pravatar.cc/150?img=7",
-      role: "Channel",
-    },
-    {
-      id: 3,
-      name: "Photography Tips",
-      avatar: "https://i.pravatar.cc/150?img=8",
-      role: "Education",
-    },
-  ];
-
-  // Format numbers for display
   const formatCount = (count: number = 0): string => {
     if (count >= 1000000) {
       return (count / 1000000).toFixed(1) + "M";
@@ -149,8 +119,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
 
   return (
     <div className="bg-white dark:bg-gray-900 px-3 sm:px-5 py-2 rounded-xl shadow-sm">
-      <div className="relative flex flex-col sm:flex-row py-3 items-start sm:items-center justify-between border-b border-gray-200 dark:border-gray-700 gap-4">
-        <div className="flex items-center gap-4">
+      <div className="relative flex flex-col sm:flex-row py-3 items-start sm:items-center justify-between border-b border-gray-200 dark:border-gray-700 ">
+        <div className=" flex items-center gap-4 w-full">
           <div className="relative">
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-500">
               {user.avatar ? (
@@ -171,27 +141,26 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
             </div>
             <div className="absolute bottom-0 right-0 bg-green-500 rounded-full w-4 h-4 border-2 border-white dark:border-gray-900"></div>
           </div>
-          <div>
+          <div className=" w-full">
             <h3 className="font-bold text-2xl flex items-center gap-2">
               {`${user.Firstname} ${user.LastName}`}
               {user.Username && (
-                <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                <span className=" hidden sm:block text-sm font-normal text-gray-500 dark:text-gray-400">
                   @{user.Username}
                 </span>
               )}
-              <span className="ml-2 text-sm bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 px-2 py-1 rounded-full">
+              <span className="  hidden sm:block ml-2 text-sm bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 px-2 py-1 rounded-full">
                 Influencer
               </span>
             </h3>
 
-            {/* Bio */}
             {user.Bio && (
-              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 max-w-lg">
+              <p className=" hidden sm:block  text-sm text-gray-600 dark:text-gray-300 mt-1 max-w-lg">
                 {user.Bio}
               </p>
             )}
 
-            <div className="flex flex-wrap gap-3 text-gray-500 dark:text-gray-400 text-sm mt-1">
+            <div className=" hidden sm:flex flex-wrap gap-3 text-gray-500 dark:text-gray-400 text-sm mt-1">
               {user.Location && (
                 <div className="flex items-center">
                   <MapPin className="w-4 h-4 mr-1" />
@@ -216,13 +185,13 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
               )}
             </div>
 
-            <div>
-              <div className="flex items-center gap-4 mt-3">
+            <div className="">
+              <div className="flex items-center w-full  justify-between  mt-3">
                 <button
                   onClick={() => SetShowFollowers(true)}
-                  className="flex items-center gap-1 text-sm cursor-pointer hover:text-blue-500 transition-colors"
+                  className="flex flex-col sm:flex-row items-center gap-1 text-sm cursor-pointer hover:text-blue-500 transition-colors"
                 >
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4 hidden sm:block" />
                   <span className="font-semibold">
                     {formatCount(user.followers)}
                   </span>
@@ -230,16 +199,16 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
                 </button>
                 <button
                   onClick={() => setShowFollowing(true)}
-                  className="flex items-center gap-1 text-sm cursor-pointer hover:text-blue-500 transition-colors"
+                  className="flex flex-col sm:flex-row  items-center gap-1 text-sm cursor-pointer hover:text-blue-500 transition-colors"
                 >
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4 hidden sm:block" />
                   <span className="font-semibold">
                     {formatCount(user.following)}
                   </span>
                   <span>Following</span>
                 </button>
-                <div className="flex items-center gap-1 text-sm">
-                  <Heart className="w-4 h-4" />
+                <div className="flex flex-col sm:flex-row  items-center gap-1 text-sm">
+                  <Heart className="w-4 h-4 hidden sm:block" />
                   <span className="font-semibold">
                     {formatCount(user.posts)}
                   </span>
@@ -261,6 +230,40 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
                 />
               )}
             </div>
+          </div>
+        </div>
+        <div
+          className=" my-1
+        "
+        >
+          {user.Bio && (
+            <p className=" sm:hidden text-sm text-gray-600 dark:text-gray-300 mt-1 max-w-lg">
+              {user.Bio}
+            </p>
+          )}
+          <div className=" sm:hidden flex flex-wrap gap-3 text-gray-500 dark:text-gray-400 text-sm mt-1">
+            {user.Location && (
+              <div className="flex items-center">
+                <MapPin className="w-4 h-4 mr-1" />
+                {user.Location}
+              </div>
+            )}
+            {user.Location && user.Website && (
+              <Dot className="hidden sm:block" />
+            )}
+            {user.Website && (
+              <div className="flex items-center">
+                <LinkIcon className="w-4 h-4 mr-1" />
+                <a
+                  href={user.Website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-500 transition-colors"
+                >
+                  {user.Website.replace(/^https?:\/\//, "")}
+                </a>
+              </div>
+            )}
           </div>
         </div>
         <div className="flex gap-3 justify-between w-full sm:w-max sm:justify-normal">
@@ -303,7 +306,4 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
     </div>
   );
 });
-
-ProfileHeader.displayName = "ProfileHeader";
-
 export default ProfileHeader;
