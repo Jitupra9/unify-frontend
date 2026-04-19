@@ -827,7 +827,7 @@ function Profile() {
             key={article.id}
             className="flex flex-col sm:flex-row gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:shadow-md transition-shadow cursor-pointer"
           >
-            <div className="sm:w-48 h-32 relative rounded-lg overflow-hidden flex-shrink-0">
+            <div className="sm:w-48 h-32 relative rounded-lg overflow-hidden shrink-0">
               <Image
                 src={article.thumbnail}
                 alt={article.title}

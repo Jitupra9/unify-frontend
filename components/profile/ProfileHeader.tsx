@@ -186,7 +186,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = memo((props) => {
             </div>
 
             <div className="">
-              <div className="flex items-center w-full  justify-between  mt-3">
+              <div className="flex items-center w-full sm:w-max sm:gap-4  justify-between  mt-3">
                 <button
                   onClick={() => SetShowFollowers(true)}
                   className="flex flex-col sm:flex-row items-center gap-1 text-sm cursor-pointer hover:text-blue-500 transition-colors"
