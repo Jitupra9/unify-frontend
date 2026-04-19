@@ -153,7 +153,7 @@ function ProfileSkills() {
             {skills.map((skill, index) => (
               <span
                 key={`${skill}-${index}`}
-                className="group flex items-center gap-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-full text-sm border border-blue-100 dark:border-blue-800/50 hover:shadow-sm transition-all"
+                className="group flex items-center gap-1.5 bg-linear-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-full text-sm border border-blue-100 dark:border-blue-800/50 hover:shadow-sm transition-all"
               >
                 <Award className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
                 {skill}
@@ -199,7 +199,7 @@ function ProfileSkills() {
           </p>
           <button
             onClick={() => setShowSkillInput(true)}
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow"
           >
             <Plus className="w-4 h-4" />
             Add your first skill
